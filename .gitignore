@@ -1,0 +1,58 @@
+# ROS 2 / Colcon
+**/build/
+**/install/
+**/log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# C / C++ / CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+*.o
+*.obj
+*.so
+*.so.*
+*.a
+*.lib
+*.dll
+*.exe
+
+# MATLAB
+*.asv
+slprj/
+codegen/lib/
+codegen/mex/
+
+# ROS data
+*.bag
+*.db3
+*.mcap
+
+# Temporary files and backups
+*~
+*.tmp
+*.temp
+*.bak
+*.backup
+*.backup_*
+*.bak_*
+*.pre_*
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

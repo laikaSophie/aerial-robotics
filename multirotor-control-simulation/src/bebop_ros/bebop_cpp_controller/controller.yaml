@@ -1,0 +1,4 @@
+bebop_controller_node:
+  ros__parameters:
+    controller_type: "geometrico" # pd, masa_variable o geometrico. geometricoH1
+    adaptive_mass_initial: 4.0

@@ -1,0 +1,61 @@
+------------------Documentacion---------------------
+
+Nov 19
+- Añadió: ws_bebop/src/bebop_wind_viz/bebop_wind_viz/odom_to_tf.py
+Publica las transformaciones TF para que la camara en rviz2 pueda seguir al dron
+
+- Modificó bebop1.launch.py 
+para ejecutar odom_to_tf.py, cylinder_marker.py
+
+-Modifico /home/chris/ws_bebop/src/bebop_wind_viz/config/wind_visualization.rviz
+Seguimiento del dron en tercera persona
+
+-Modifico /home/chris/ws_bebop/src/bebop_ros/bebop_demo/config/bebop1.yaml y /home/chris/ws_bebop/src/bebop_ros/bebop_gz/worlds/bebop1.sdf
+para publicar la pose del cilindro en ros2
+
+-Creo /home/chris/ws_bebop/src/bebop_wind_viz/bebop_wind_viz/cylinder_marker.py
+Para crear un marcador y que rviz pueda visualizarlo
+
+Nov 20
+- Añadio el plugin WindVelocityPublisher a bebop1.sdf 
+para visualizar la velocidad REAL del viento en gazebo
+
+-- Condiciones del viento --
+- Originales
+    <wind>
+      <linear_velocity>0 1 0</linear_velocity>
+    </wind>
+    
+      <horizontal>
+        <magnitude>
+          <time_for_rise>5.0</time_for_rise>
+          <sin>
+            <amplitude_percent>0.3</amplitude_percent>
+            <period>4.0</period>
+          </sin>
+          <noise type="gaussian">
+            <mean>0.0</mean>
+            <stddev>0.8</stddev>
+          </noise>
+        </magnitude>
+        <direction>
+          <time_for_rise>5.0</time_for_rise>
+          <sin>
+            <amplitude>0.2</amplitude>
+            <period>5.0</period>
+          </sin>
+          <noise type="gaussian">
+            <mean>0.0</mean>
+            <stddev>0.3</stddev>
+          </noise>
+        </direction>
+      </horizontal>
+
+      <vertical>
+        <time_for_rise>4.0</time_for_rise>
+        <noise type="gaussian">
+          <mean>0.0</mean>
+          <stddev>0.5</stddev>
+        </noise>
+      </vertical>
+    </plugin>

@@ -2,8 +2,7 @@
 
 <sdf version="1.9">
   <world name="bebop">
-
-
+        
     <!-- Configuración de la física actualizada -->
     <physics name="ode_physics" type="ode">
       <max_step_size>0.001</max_step_size>
@@ -22,6 +21,10 @@
         </constraints>
       </ode>
     </physics>
+    <!-- Viento nominal -->
+    <wind>
+      <linear_velocity>0 1 0</linear_velocity>
+    </wind>
 
     <!-- Plugins esenciales del sistema -->
     <plugin
@@ -89,10 +92,134 @@
       </link>
     </model>
 
+
+    <model name="cylinder_payload">
+    <!-- Pose inicial del cilindro -->
+    <pose>0 0 0.16 1.59 0 0</pose>
+    <!-- Enlace físico -->
+    <link name="cylinder_link">
+      <!-- Masa y centro de masa -->
+      <inertial>
+        <mass>1</mass>
+        <inertia>
+          <ixx>0.000933333</ixx>
+          <iyy>0.000933333</iyy>
+          <izz>0.000200000</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <!-- Geometría visual -->
+      <visual name="cylinder_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.02</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.8 0.2 0.1 1</ambient>
+          <diffuse>0.8 0.2 0.1 1</diffuse>
+        </material>
+      </visual>
+      <!-- Geometría de colisión -->
+      <collision name="cylinder_collision">
+        <geometry>
+          <cylinder>
+            <radius>0.02</radius>
+            <length>0.10</length>
+          </cylinder>
+        </geometry>
+      </collision>
+    </link>
+    <!-- Publicar la pose del paquete para ROS 2 -->
+      <plugin
+        filename="gz-sim-pose-publisher-system"
+        name="gz::sim::systems::PosePublisher">
+
+        <publish_model_pose>true</publish_model_pose>
+        <publish_link_pose>false</publish_link_pose>
+        <use_pose_vector_msg>false</use_pose_vector_msg>
+        <update_frequency>30</update_frequency>
+
+        <topic>/model/cylinder_payload/pose</topic>
+      </plugin>
+  </model>
+
+
+    <!-- Bosque perimetral para retorno del sensor LiDAR -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_11</name>
+      <pose>10.0031 4.69601 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_12</name>
+      <pose>9.38057 2.24489 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_13</name>
+      <pose>8.95187 -2.43736 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_14</name>
+      <pose>9.54099 -5.29967 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_15</name>
+      <pose>8.56424 -7.36834 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_16</name>
+      <pose>7.04987 -9.30259 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_17</name>
+      <pose>4.64341 -9.56548 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_18</name>
+      <pose>2.39497 -9.53658 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_19</name>
+      <pose>-0.978211 -9.12685 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_20</name>
+      <pose>-6.60386 -9.4906 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <name>pine_tree_21</name>
+      <pose>-11.7872 -9.60952 0 0 0 0</pose>
+    </include>
+
+
     <include>
       <uri>model://parrot_bebop_2</uri>
       <name>bebop1</name>
-      <pose>0 0 0 0 0 0</pose>
+      <pose>0 0 1.6 0 0 0</pose>
 
       <!-- Plugin para actualizar la posición -->
       <plugin name="gz::sim::systems::SetPosePlugin" filename="libSetPosePlugin.so">        
@@ -112,112 +239,160 @@
         <robotNamespace>bebop1</robotNamespace>
         <jointName>propeller_rr_joint</jointName>
         <linkName>propeller_rr</linkName>
-        <turningDirection>ccw</turningDirection>
+        <turningDirection>cw</turningDirection>
 
-        <maxRotVelocity>800.0</maxRotVelocity>
-        <motorConstant>8.54858e-06</motorConstant>
-        <momentConstant>0.005964552</momentConstant>
+        <maxRotVelocity>628</maxRotVelocity> 
+        <motorConstant>7.791e-05</motorConstant>
+        <momentConstant>0.025</momentConstant>
         <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
         <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
         <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
 
         <actuator_number>0</actuator_number>
         <motorType>velocity</motorType>
+        <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
       </plugin>
+
       <plugin
         filename="gz-sim-multicopter-motor-model-system"
         name="gz::sim::systems::MulticopterMotorModel">
         <robotNamespace>bebop1</robotNamespace>
         <jointName>propeller_rl_joint</jointName>
         <linkName>propeller_rl</linkName>
-        <turningDirection>cw</turningDirection>
+        <turningDirection>ccw</turningDirection>
 
-        <maxRotVelocity>800.0</maxRotVelocity>
-        <motorConstant>8.54858e-06</motorConstant>
-        <momentConstant>0.005964552</momentConstant>
+        <maxRotVelocity>628</maxRotVelocity>
+        <motorConstant>7.791e-05</motorConstant>
+        <momentConstant>0.025</momentConstant>
         <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
         <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
         <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
 
         <actuator_number>1</actuator_number>
         <motorType>velocity</motorType>
+        <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
       </plugin>
+
       <plugin
         filename="gz-sim-multicopter-motor-model-system"
         name="gz::sim::systems::MulticopterMotorModel">
         <robotNamespace>bebop1</robotNamespace>
         <jointName>propeller_fr_joint</jointName>
         <linkName>propeller_fr</linkName>
-        <turningDirection>cw</turningDirection>
+        <turningDirection>ccw</turningDirection>
         
-        <maxRotVelocity>800.0</maxRotVelocity>
-        <motorConstant>8.54858e-06</motorConstant>
-        <momentConstant>0.005964552</momentConstant>
+        <maxRotVelocity>628</maxRotVelocity>
+        <motorConstant>7.791e-05</motorConstant>
+        <momentConstant>0.025</momentConstant>
         <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
         <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
         <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
 
         <actuator_number>2</actuator_number>
         <motorType>velocity</motorType>
+        <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
       </plugin>
+
       <plugin
         filename="gz-sim-multicopter-motor-model-system"
         name="gz::sim::systems::MulticopterMotorModel">
         <robotNamespace>bebop1</robotNamespace>
         <jointName>propeller_fl_joint</jointName>
         <linkName>propeller_fl</linkName>
-        <turningDirection>ccw</turningDirection>
+        <turningDirection>cw</turningDirection>
         
-        <maxRotVelocity>800.0</maxRotVelocity>
-        <motorConstant>8.54858e-06</motorConstant>
-        <momentConstant>0.005964552</momentConstant>
+        <maxRotVelocity>628</maxRotVelocity>
+        <motorConstant>7.791e-05</motorConstant>
+        <momentConstant>0.025</momentConstant>
         <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
         <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
         <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
 
         <actuator_number>3</actuator_number>
         <motorType>velocity</motorType>
+        <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
       </plugin>
 
       <plugin
-        filename="gz-sim-multicopter-control-system"
-        name="gz::sim::systems::MulticopterVelocityControl">
-        <robotNamespace>bebop1</robotNamespace>
-        <commandSubTopic>cmd_vel</commandSubTopic>
-        <enableSubTopic>enable</enableSubTopic>
-        <comLinkName>body</comLinkName>
-        <positionGain>5 5.5 3</positionGain>
-        <velocityGain>2 2.2 2</velocityGain>
-        <attitudeGain>0.2 0.2 0.2</attitudeGain>
-        <angularRateGain>0.03 0.03 0.05</angularRateGain>
-        <rotorConfiguration>
-          <rotor>
-            <jointName>propeller_rr_joint</jointName>
-            <forceConstant>8.54858e-06</forceConstant>
-            <momentConstant>0.005964552</momentConstant>
-            <direction>1</direction>
-          </rotor>
-          <rotor>
-            <jointName>propeller_rl_joint</jointName>
-            <forceConstant>8.54858e-06</forceConstant>
-            <momentConstant>0.005964552</momentConstant>
-            <direction>-1</direction>
-          </rotor>
-          <rotor>
-            <jointName>propeller_fr_joint</jointName>
-            <forceConstant>8.54858e-06</forceConstant>
-            <momentConstant>0.005964552</momentConstant>
-            <direction>-1</direction>
-          </rotor>
-          <rotor>
-            <jointName>propeller_fl_joint</jointName>
-            <forceConstant>8.54858e-06</forceConstant>
-            <momentConstant>0.005964552</momentConstant>
-            <direction>1</direction>
-          </rotor>
-        </rotorConfiguration>
+        filename="gz-sim-odometry-publisher-system"
+        name="gz::sim::systems::OdometryPublisher">
+        <dimensions>3</dimensions>
+        <odom_frame>odom</odom_frame>
+        <robot_base_frame>bebop1/body</robot_base_frame>
+        <odom_topic>/model/bebop1/odometry</odom_topic>
+        <tf_topic>/model/bebop1/tf</tf_topic>
       </plugin>
+
+    <!-- Control de posición de la garra izquierda -->
+      <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>gripper_left_joint</joint_name>
+        <initial_position>-0.15</initial_position>
+        <p_gain>1000</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>10</d_gain>
+        <cmd_min>-10</cmd_min>
+        <cmd_max>10</cmd_max>
+      </plugin>
+
+      <!-- Control de posición de la garra derecha -->
+      <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>gripper_right_joint</joint_name>
+        <initial_position>0.15</initial_position>
+        <p_gain>1000</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>10</d_gain>
+        <cmd_min>-10</cmd_min>
+        <cmd_max>10</cmd_max>
+      </plugin>
+      
     </include>
     
+    <plugin filename="gz-sim-wind-effects-system"
+              name="gz::sim::systems::WindEffects">
+      <force_approximation_scaling_factor>1.0</force_approximation_scaling_factor>
+      
+      <!-- Turbulencia horizontal (magnitud y dirección) -->
+      <horizontal>
+        <magnitude>
+          <time_for_rise>5.0</time_for_rise>
+          <sin>
+            <amplitude_percent>0.3</amplitude_percent>
+            <period>4.0</period>
+          </sin>
+          <noise type="gaussian">
+            <mean>0.0</mean>
+            <stddev>0.8</stddev> <!-- Aumenta este valor para más turbulencia -->
+          </noise>
+        </magnitude>
+        <direction>
+          <time_for_rise>5.0</time_for_rise>
+          <sin>
+            <amplitude>0.2</amplitude>
+            <period>5.0</period>
+          </sin>
+          <noise type="gaussian">
+            <mean>0.0</mean>
+            <stddev>0.3</stddev>
+          </noise>
+        </direction>
+      </horizontal>
+
+      <!-- Ráfagas verticales (corrientes ascendentes/descendentes) -->
+      <vertical>
+        <time_for_rise>4.0</time_for_rise>
+        <noise type="gaussian">
+          <mean>0.0</mean>
+          <stddev>0.5</stddev>
+        </noise>
+      </vertical>
+    </plugin>
+
+    <plugin
+    filename="libWindVelocityPublisher.so"
+    name="wind_viz::WindVelocityPublisher">
+    </plugin>
+
   </world>
 </sdf>

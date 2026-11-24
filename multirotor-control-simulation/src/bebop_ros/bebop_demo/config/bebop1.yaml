@@ -6,13 +6,6 @@
   lazy: true
   direction: ROS_TO_GZ
 
-# Motor speed command configuration.
-- topic_name: "/bebop1/gazebo/command/motor_speed"
-  ros_type_name: "std_msgs/msg/Float32"
-  gz_type_name: "gz.msgs.Float"
-  lazy: true
-  direction: ROS_TO_GZ
-
 # Enable Quadrotor command configuration.
 - topic_name: "/bebop1/enable"
   ros_type_name: "std_msgs/msg/Bool"
@@ -46,8 +39,39 @@
   gz_type_name: "gz.msgs.CameraInfo"
   lazy: true
   direction: GZ_TO_ROS
+  
+- ros_topic_name: "/scan"
+  gz_topic_name: "/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
 
-# # Simulation Clock 
+- ros_topic_name: "/bebop1/command/motor_speed"
+  gz_topic_name: "/bebop1/gazebo/command/motor_speed"
+  ros_type_name: "actuator_msgs/msg/Actuators"
+  gz_type_name: "gz.msgs.Actuators"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/bebop1/odometry"
+  gz_topic_name: "/model/bebop1/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+# Cylinder payload pose configuration.
+- ros_topic_name: "/cylinder_payload/pose"
+  gz_topic_name: "/model/cylinder_payload/pose"
+  ros_type_name: "geometry_msgs/msg/PoseStamped"
+  gz_type_name: "gz.msgs.Pose"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/world/bebop/wind_velocity"
+  gz_topic_name: "/world/bebop/wind_velocity"
+  ros_type_name: "geometry_msgs/msg/Vector3"
+  gz_type_name: "gz.msgs.Vector3d"
+  direction: GZ_TO_ROS
+  
+# # Simulation Clock
 # - topic_name: "/clock"
 #   ros_type_name: "rosgraph_msgs/msg/Clock"
 #   gz_type_name: "gz.msgs.Clock"

@@ -19,13 +19,12 @@ setup(
     zip_safe=True,
     maintainer='jr',
     maintainer_email='juliordzcer@outlook.com',
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    description='Controladores del dron Bebop 2.',
+    license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
             'controller_pid = bebop_controller.controller_pid:main',
-            'formation_controller = bebop_controller.formation_controller:main',
         ],
     },
 )

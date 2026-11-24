@@ -18,15 +18,12 @@ setup(
     zip_safe=True,
     maintainer='jr',
     maintainer_email='juliordzcer@outlook.com',
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    description='Interfaz gráfica para el control y supervisión del dron Bebop 2.',
+    license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'bebop_gui = bebop_gui.gui_node:main',
             'bebop_gui_one = bebop_gui.gui_node_one:main',
-            'bebop_gui_swarm = bebop_gui.gui_swarm:main',
-            'test_gui = bebop_gui.test:main', 
         ],
     },
 )

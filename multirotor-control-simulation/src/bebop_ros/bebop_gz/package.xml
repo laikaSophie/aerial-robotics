@@ -3,7 +3,7 @@
 <package format="3">
   <name>bebop_gz</name>
   <version>0.0.1</version>
-  <description>Gazebo (gz-sim) simulation assets for the Bebop 2 swarm: drone/world models, the parametric world generator script, and the SetPosePlugin/RobotPosePublisher gz-sim system plugins.</description>
+  <description>Gazebo simulation assets for the Parrot Bebop 2: drone and world models, and custom Gazebo system plugins.</description>
   <maintainer email="hello@juliordz.com">Julio Rodriguez</maintainer>
   <license>Apache 2.0</license>
   <author>Julio Rodriguez</author>

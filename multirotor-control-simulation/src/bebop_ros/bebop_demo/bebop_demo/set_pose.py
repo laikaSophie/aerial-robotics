@@ -69,7 +69,7 @@ def main(args=None):
         node = MultiRobotPosePublisher()
         rclpy.spin(node)
     except Exception as e:
-        node.get_logger().error(f"ERROR: {str(e)}")
+        print(f"[set_pose] ERROR: {e}")
     finally:
         if 'node' in locals():
             node.destroy_node()

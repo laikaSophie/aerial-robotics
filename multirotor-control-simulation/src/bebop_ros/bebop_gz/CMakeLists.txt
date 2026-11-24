@@ -14,14 +14,6 @@ install(
   DESTINATION share/${PROJECT_NAME}
 )
 
-# Parametric world/bridge-config generator, invoked from the demo launch
-# files via the installed share directory (see get_package_share_directory
-# calls in bebop_bearings/bebop_demo launch files).
-install(
-  PROGRAMS world_generator.py
-  DESTINATION share/${PROJECT_NAME}
-)
-
 # Exports GZ_SIM_RESOURCE_PATH (models/worlds) and GZ_SIM_SYSTEM_PLUGIN_PATH
 # (compiled plugins) automatically when install/setup.bash is sourced, so no
 # manual .bashrc editing is required.

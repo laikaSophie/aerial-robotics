@@ -3,7 +3,12 @@
 import rclpy
 import sys
 import os
+import subprocess
 import math
+import csv
+import time
+from datetime import datetime
+from pathlib import Path
 import signal
 from rclpy.node import Node
 from rclpy.qos import QoSProfile
@@ -47,6 +52,8 @@ class BebopGUI(Node, QMainWindow):
     def __init__(self):
         Node.__init__(self, 'bebop_gui_one')
         QMainWindow.__init__(self)
+        self.visualization_processes = []
+        self._cleaned_up = False
 
         self.setup_ros()
         self.setup_ui()
@@ -61,6 +68,12 @@ class BebopGUI(Node, QMainWindow):
         self.current_goal = None
         self.current_pose = None
         self.bridge = CvBridge()
+
+        # Registro de pruebas de vuelo
+        self.recording = False
+        self.test_samples = []
+        self.test_start_time = None
+        self.test_output_dir = Path.home() / "ws_bebop" / "flight_tests"
 
     def setup_ros(self):
         qos = QoSProfile(depth=10)
@@ -126,7 +139,10 @@ class BebopGUI(Node, QMainWindow):
             ('Take Off', self.takeoff, '#4CAF50'),
             ('Land', self.land, '#f44336'),
             ('EMERGENCY STOP', self.emergency_stop, '#d32f2f'),
-            ('Reset Trajectory', self.restart_trajectory, '#9C27B0')
+            ('Reset Trajectory', self.restart_trajectory, '#9C27B0'),
+            ('Abrir Garras', self.open_grippers, '#2196F3'),
+            ('Guardar prueba', self.save_test, '#607D8B'),
+            ('Visualización viento', self.toggle_wind_visualization, '#00BCD4')
         ]
         
         button_layout = QHBoxLayout()
@@ -211,20 +227,34 @@ class BebopGUI(Node, QMainWindow):
     def update_3d_plot(self):
         self.ax_3d.clear()
         
+        # Trayectoria objetivo (Goal)
         if self.goal_positions:
             x_goal, y_goal, z_goal = zip(*self.goal_positions)
-            self.ax_3d.plot(x_goal, y_goal, z_goal, 'b-o', linewidth=2, markersize=5, label='Goal')
+            self.ax_3d.plot(x_goal, y_goal, z_goal, 'b-', linewidth=2, label='Goal')
             if self.current_goal:
                 self.ax_3d.scatter(self.current_goal[0], self.current_goal[1], self.current_goal[2], 
-                                  c='r', s=100, marker='*', label='Current Goal')
+                                  c='r', s=80, marker='*', label='Current Goal')
         
+        # Trayectoria real del dron (Bebop Pose)
         if self.bebop_positions:
-            x_bebop, y_bebop, z_bebop = zip(*self.bebop_positions)
-            self.ax_3d.plot(x_bebop, y_bebop, z_bebop, 'g--s', linewidth=1, markersize=3, label='Bebop Pose')
+            # Submuestreo cada 5 puntos para evitar sobrecargar y suavizar microvibraciones
+            sampled_positions = self.bebop_positions[::5]
+            if not sampled_positions or sampled_positions[-1] != self.bebop_positions[-1]:
+                sampled_positions.append(self.bebop_positions[-1])
+
+            x_bebop, y_bebop, z_bebop = zip(*sampled_positions)
+            # Línea continua sólida sin marcadores de vértice ('s')
+            self.ax_3d.plot(x_bebop, y_bebop, z_bebop, color='forestgreen', linestyle='-', linewidth=1.5, label='Bebop Pose')
+            
             if self.current_pose:
                 self.ax_3d.scatter(self.current_pose[0], self.current_pose[1], self.current_pose[2], 
-                                  c='m', s=80, marker='D', label='Current Pose')
+                                  c='m', s=60, marker='D', label='Current Pose')
         
+        # Límites fijos en los 3 ejes para mantener una escala de vuelo realista y no microscópica
+        self.ax_3d.set_xlim([-3.0, 3.0])
+        self.ax_3d.set_ylim([-3.0, 3.0])
+        self.ax_3d.set_zlim([0.0, 4.0])
+
         self.ax_3d.set_title("3D Trajectory", pad=20)
         self.ax_3d.set_xlabel("X [m]")
         self.ax_3d.set_ylabel("Y [m]")
@@ -322,9 +352,7 @@ class BebopGUI(Node, QMainWindow):
             self.goal_positions.append((pos.x, pos.y, pos.z))
             if self.stack.currentIndex() == 1:
                 self.update_3d_plot()
-                
-            self.calculate_errors()
-            
+                            
         except Exception as e:
             self.get_logger().error(f"Error processing goal: {str(e)}")
             self.show_warning("Error", f"Invalid goal position: {str(e)}")
@@ -344,10 +372,39 @@ class BebopGUI(Node, QMainWindow):
             )
             
             self.bebop_positions.append((pos.x, pos.y, pos.z))
+            
             if self.stack.currentIndex() == 1:
                 self.update_3d_plot()
-                
+
+            # Registrar una muestra cuando llega una posición real.
             self.calculate_errors()
+
+            if self.recording and self.current_goal is not None:
+                t = time.monotonic() - self.test_start_time
+
+                gx, gy, gz, gyaw = self.current_goal
+                px, py, pz, pyaw = self.current_pose
+
+                ex = gx - px
+                ey = gy - py
+                ez = gz - pz
+                eyaw = (gyaw - pyaw + math.pi) % (2 * math.pi) - math.pi
+
+                self.test_samples.append({
+                    "tiempo_s": t,
+                    "x_objetivo_m": gx,
+                    "y_objetivo_m": gy,
+                    "z_objetivo_m": gz,
+                    "x_real_m": px,
+                    "y_real_m": py,
+                    "z_real_m": pz,
+                    "error_x_m": ex,
+                    "error_y_m": ey,
+                    "error_z_m": ez,
+                    "yaw_objetivo_rad": gyaw,
+                    "yaw_real_rad": pyaw,
+                    "error_yaw_rad": eyaw
+                })
             
         except Exception as e:
             self.get_logger().error(f"Error processing bebop pose: {str(e)}")
@@ -366,6 +423,8 @@ class BebopGUI(Node, QMainWindow):
                 msg.data = int(state)
                 self.state_publisher.publish(msg)
                 self.current_state = state
+                if state in (DroneState.TAKING_OFF, DroneState.AUTOMATIC):
+                    self.start_recording()
                 self.update_status_label()
                 self.get_logger().info(f"Published state: {state.name}")
             except Exception as e:
@@ -397,31 +456,243 @@ class BebopGUI(Node, QMainWindow):
             self.update_error_plot()
         self.publish_state(DroneState.RESTART_TRAJ)
 
+    def start_recording(self):
+        """Inicia una nueva prueba sin mezclar datos anteriores."""
+        if self.recording:
+            return
+
+        self.goal_positions.clear()
+        self.bebop_positions.clear()
+        self.error_history = {'x': [], 'y': [], 'z': [], 'yaw': []}
+        self.time_history.clear()
+        self.test_samples.clear()
+
+        self.test_start_time = time.monotonic()
+        self.recording = True
+
+        self.get_logger().info("Grabación de prueba iniciada.")
+
+    def save_test(self):
+        """Guarda los datos CSV y las gráficas de la prueba."""
+        if not self.test_samples:
+            self.show_warning(
+                "Sin datos",
+                "No hay muestras registradas para guardar."
+            )
+            return
+
+        self.recording = False
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_dir = self.test_output_dir / f"prueba_{timestamp}"
+
+        try:
+            output_dir.mkdir(parents=True, exist_ok=False)
+
+            csv_path = output_dir / "datos_vuelo.csv"
+
+            fieldnames = [
+                "tiempo_s",
+                "x_objetivo_m", "y_objetivo_m", "z_objetivo_m",
+                "x_real_m", "y_real_m", "z_real_m",
+                "error_x_m", "error_y_m", "error_z_m",
+                "yaw_objetivo_rad", "yaw_real_rad", "error_yaw_rad"
+            ]
+
+            with csv_path.open("w", newline="", encoding="utf-8") as csvfile:
+                writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(self.test_samples)
+
+            # Actualizar las gráficas antes de exportarlas.
+            self.update_3d_plot()
+            self.update_error_plot()
+
+            self.figure_3d.savefig(
+                output_dir / "trayectoria_3D.png",
+                dpi=200,
+                bbox_inches="tight"
+            )
+
+            self.figure_error.savefig(
+                output_dir / "errores_control.png",
+                dpi=200,
+                bbox_inches="tight"
+            )
+
+            self.get_logger().info(
+                f"Prueba guardada en: {output_dir}"
+            )
+
+            QMessageBox.information(
+                self,
+                "Prueba guardada",
+                f"Archivos guardados en:\n{output_dir}\n\n"
+                f"Muestras: {len(self.test_samples)}\n"
+                "• datos_vuelo.csv\n"
+                "• trayectoria_3D.png\n"
+                "• errores_control.png"
+            )
+
+        except Exception as e:
+            self.get_logger().error(f"Error al guardar la prueba: {e}")
+            self.show_warning("Error al guardar", str(e))
+
+    def open_grippers(self):
+        commands = [
+            [
+                'gz', 'topic',
+                '-t', '/model/bebop1/joint/gripper_left_joint/0/cmd_pos',
+                '-m', 'gz.msgs.Double',
+                '-p', 'data: -0.35'
+            ],
+            [
+                'gz', 'topic',
+                '-t', '/model/bebop1/joint/gripper_right_joint/0/cmd_pos',
+                '-m', 'gz.msgs.Double',
+                '-p', 'data: 0.35'
+            ]
+        ]
+        try:
+            for command in commands:
+                subprocess.run(command, check=True, timeout=3)
+
+            self.get_logger().info('Garras abiertas')
+        except Exception as e:
+            self.get_logger().error(f'Error al abrir las garras: {e}')
+
+    
     def show_warning(self, title, message):
         QMessageBox.warning(self, title, message)
 
     def closeEvent(self, event):
         self.cleanup()
         event.accept()
-        
-    def cleanup(self):
-        """Cleanup resources before closing"""
-        # closeEvent() and app.aboutToQuit are both connected to this
-        # method, and QApplication.quit() below triggers aboutToQuit,
-        # so without this guard cleanup() runs twice: the second call
-        # tries to publish on an already-destroyed node ("cannot use
-        # Destroyable because destruction was requested").
-        if getattr(self, '_cleaned_up', False):
+
+    def toggle_wind_visualization(self):
+        # Comprobar si alguno de los grupos sigue existiendo,
+        # aunque el proceso ros2 run original ya haya terminado.
+        running = False
+        for process in self.visualization_processes:
+            try:
+                os.killpg(process.pid, 0)
+                running = True
+                break
+            except ProcessLookupError:
+                pass
+            except PermissionError:
+                running = True
+                break
+        if running:
+            self.stop_wind_visualization()
+            self.get_logger().info(
+                'Visualización de viento detenida.'
+            )
             return
+        workspace = os.path.expanduser('~/ws_bebop')
+        config = os.path.join(
+            workspace,
+            'src/bebop_wind_viz/config/wind_visualization.rviz'
+        )
+        commands = [
+            ['ros2', 'run', 'bebop_wind_viz', 'bebop_model'],
+            ['ros2', 'run', 'bebop_wind_viz', 'wind_particles'],
+            ['ros2', 'run', 'bebop_wind_viz', 'trajectory_viz'],
+            ['rviz2', '-d', config]
+        ]
+        self.visualization_processes = []
+        try:
+            for command in commands:
+                process = subprocess.Popen(
+                    command,
+                    cwd=workspace,
+                    env=os.environ.copy(),
+                    start_new_session=True
+                )
+                self.visualization_processes.append(process)
+            self.get_logger().info(
+                'Visualización de viento iniciada.'
+            )
+        except Exception as error:
+            self.stop_wind_visualization()
+            self.get_logger().error(
+                f'Error al iniciar visualización: {error}'
+            )
+
+
+    def stop_wind_visualization(self):
+        processes = self.visualization_processes
+        # Primero solicitar cierre normal de todos los grupos.
+        for process in processes:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            except Exception as e:
+                self.get_logger().warning(
+                    f'Error al detener grupo {process.pid}: {e}'
+                )
+        # Esperar hasta 2 segundos a que terminen.
+        deadline = time.monotonic() + 2.0
+        while time.monotonic() < deadline:
+            alive = []
+            for process in processes:
+                try:
+                    os.killpg(process.pid, 0)
+                    alive.append(process)
+                except ProcessLookupError:
+                    pass
+                except PermissionError:
+                    alive.append(process)
+            if not alive:
+                break
+            time.sleep(0.1)
+        # Forzar el cierre de los grupos que sigan vivos.
+        for process in processes:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            except Exception as e:
+                self.get_logger().warning(
+                    f'Error al finalizar grupo {process.pid}: {e}'
+                )
+        for process in processes:
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                pass
+        self.visualization_processes = []
+
+    def cleanup(self):
+        """Cierra todos los procesos de visualización al salir de la GUI."""
+
+        if self._cleaned_up:
+            return
+
         self._cleaned_up = True
-        self.publish_state(DroneState.IDLE)
-        self.destroy_node()
+
+        try:
+            if rclpy.ok():
+                self.publish_state(DroneState.IDLE)
+        except Exception as e:
+            self.get_logger().warning(
+                f'No se pudo publicar el estado IDLE: {e}'
+            )
+
+        # Esto se ejecuta aunque falle la publicación del estado.
+        self.stop_wind_visualization()
+
         if hasattr(self, 'timer'):
             self.timer.stop()
-        QApplication.quit()
+
+        try:
+            self.destroy_node()
+        except Exception:
+            pass        
 
 def sigint_handler(*args):
-    """Handler for the SIGINT signal (Ctrl+C)"""
+    """Permite que Ctrl+C cierre la aplicación Qt ordenadamente."""
     QApplication.quit()
 
 def main(args=None):
@@ -429,7 +700,8 @@ def main(args=None):
     
     # Set up signal handler for Ctrl+C
     signal.signal(signal.SIGINT, sigint_handler)
-    
+    signal.signal(signal.SIGTERM, sigint_handler)    
+
     app = QApplication([])
     gui = BebopGUI()
     gui.show()
@@ -449,7 +721,7 @@ def main(args=None):
 
     # Ejecutar aplicación
     ret = app.exec_()
-    
+    gui.cleanup()
     # Limpieza final por si acaso
     if rclpy.ok():
         rclpy.shutdown()

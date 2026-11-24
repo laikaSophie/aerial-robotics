@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>my_lidar_robot</name>
+  <version>0.0.1</version>
+  <description>Vehicle model with LiDAR for Gazebo</description>
+
+  <maintainer email="sanas@sanas.com">sanas</maintainer>
+
+  <license>Apache-2.0</license>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
+

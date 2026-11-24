@@ -1,0 +1,39 @@
+# ROS 2 / Colcon
+/build/
+/install/
+/log/
+
+# ROS 2 generated files
+*.db3
+*.mcap
+*.bag
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Compiled files
+*.o
+*.so
+*.a
+
+# Temporary and backup files
+*.bak
+*.backup
+*~
+*.swp
+*.swo
+
+# IDE and local configuration
+.vscode/
+.idea/
+*.code-workspace

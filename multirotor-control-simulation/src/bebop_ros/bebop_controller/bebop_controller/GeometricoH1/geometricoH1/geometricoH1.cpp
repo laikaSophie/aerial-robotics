@@ -16,7 +16,7 @@
 #include <cmath>
 #include <cstring>
 #include <emmintrin.h>
-
+//ESTE ES UNA SEGUNDA ALTERNATIVA CON MASA ALTERNATIVA QUE TODAVIA NO SE SI SE UTILIZA O NO
 // Function Definitions
 //
 // Parametros ajustados al Bebop de Gazebo (1.0 kg)

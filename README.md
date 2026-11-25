@@ -1,6 +1,6 @@
 # Aerial Robotics
 
-This repository contains two independent robotics software projects:
+This repository contains two independent robotics software projects developed as part of my research stay at the Autonomous Vehicles Department of the Center for Research and Advanced Studies of the National Polytechnic Institute (CINVESTAV-IPN).:
 
 1. **Multirotor Control and Simulation**
 2. **LiDAR Perception and Localization**
@@ -15,7 +15,7 @@ Directory: `multirotor-control-simulation/`
 
 A ROS 2 and Gazebo-based multirotor simulation environment, including:
 
-- Parrot Bebop 2 model and simulation.
+- Drone model and simulation.
 - Multirotor control algorithms.
 - Trajectory generation and tracking.
 - Wind simulation and visualization.

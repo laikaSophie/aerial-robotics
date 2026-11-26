@@ -19,7 +19,7 @@
 #include "Control_Geometrico.h"
 #include "Control_Geometrico_initialize.h"
 #include "Control_Geometrico_terminate.h"
-#include "geometricoH1.h"
+
 
 using namespace std::chrono_literals;
 
@@ -48,8 +48,8 @@ public:
     // Validar el controlador seleccionado
     if (controller_type_ != "pd" &&
         controller_type_ != "masa_variable" &&
-        controller_type_ != "geometrico" &&
-        controller_type_ != "geometricoH1") {
+        controller_type_ != "geometrico"
+        ) {
       RCLCPP_WARN(get_logger(), "controller_type desconocido; usando pd");
       controller_type_ = "pd";
     }
@@ -200,25 +200,7 @@ double w[3] = {
   if (!enable_) {
     adaptive_elapsed_ = 0.0;
 }
-    if (controller_type_ == "geometricoH1") {
-
-      // Copia local: geometricoH1 normaliza el cuaternión internamente.
-      double q_h1[4] = {q[0], q[1], q[2], q[3]};
-
-      geometricoH1(
-        p, v, q_h1, w,
-        p_d_, v_d_, a_d_,
-        true, &F, tau
-      );
-
-      RCLCPP_INFO_THROTTLE(
-        get_logger(), *get_clock(), 1000,
-        "GEOMETRICO H1 | z=%.3f zd=%.3f vz=%.3f vzd=%.3f F=%.3f",
-        p[2], p_d_[2], v[2], v_d_[2], F
-      );
-
-    } else if (controller_type_ == "geometrico") {
-
+  if (controller_type_ == "geometrico") {
       // Tiempo de integracion independiente
       const auto now = std::chrono::steady_clock::now();
 

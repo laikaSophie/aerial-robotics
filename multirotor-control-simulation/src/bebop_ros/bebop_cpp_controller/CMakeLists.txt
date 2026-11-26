@@ -33,8 +33,6 @@ add_executable(bebop_controller_node
   ../bebop_controller/bebop_controller/Control_Geometrico/Control_Geometrico_terminate.cpp
   ../bebop_controller/bebop_controller/Control_Geometrico/norm.cpp
   ../bebop_controller/bebop_controller/Control_Geometrico/eye.cpp
-  ../bebop_controller/bebop_controller/GeometricoH1/geometricoH1/geometricoH1.cpp
-  ../bebop_controller/bebop_controller/GeometricoH1/geometricoH1/dot.cpp
 )
 
 
@@ -42,7 +40,6 @@ target_include_directories(bebop_controller_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/cuadri_quaternion_PD>
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../bebop_controller/bebop_controller/Control_Geometrico>
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../bebop_controller/bebop_controller/GeometricoH1/geometricoH1>
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../bebop_controller/bebop_controller/masa_variable_ros>
   $<INSTALL_INTERFACE:include>
 )

@@ -10,15 +10,15 @@
 #include "std_msgs/msg/int32.hpp"
 #include "actuator_msgs/msg/actuators.hpp"
 
-#include "cuadri_quaternion_PD/cuadri_quaternion_PD.h"
-#include "cuadri_quaternion_PD/cuadri_quaternion_PD_initialize.h"
-#include "cuadri_quaternion_PD/cuadri_quaternion_PD_terminate.h"
-#include "Control_Masa_variable.h"
-#include "Control_Masa_variable_initialize.h"
-#include "Control_Masa_variable_terminate.h"
-#include "Control_Geometrico.h"
-#include "Control_Geometrico_initialize.h"
-#include "Control_Geometrico_terminate.h"
+#include "bebop_control_algorithms/cuadri_quaternion_PD/cuadri_quaternion_PD.h"
+#include "bebop_control_algorithms/cuadri_quaternion_PD/cuadri_quaternion_PD_initialize.h"
+#include "bebop_control_algorithms/cuadri_quaternion_PD/cuadri_quaternion_PD_terminate.h"
+#include "bebop_control_algorithms/masa_variable_ros/Control_Masa_variable.h"
+#include "bebop_control_algorithms/masa_variable_ros/Control_Masa_variable_initialize.h"
+#include "bebop_control_algorithms/masa_variable_ros/Control_Masa_variable_terminate.h"
+#include "bebop_control_algorithms/Control_Geometrico/Control_Geometrico.h"
+#include "bebop_control_algorithms/Control_Geometrico/Control_Geometrico_initialize.h"
+#include "bebop_control_algorithms/Control_Geometrico/Control_Geometrico_terminate.h"
 
 
 using namespace std::chrono_literals;

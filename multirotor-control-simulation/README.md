@@ -27,13 +27,13 @@ The position loop computes a reference acceleration with derivative damping:
 
 $$\mathbf{a}_c = K_p(\mathbf{p}_d - \mathbf{p}) - K_v\mathbf{v}$$
 
-with $K_p = \operatorname{diag}(4.2, 4.2, 7)$ and $K_v = \operatorname{diag}(4, 4, 4)$, computing thrust from vertical acceleration assuming a constant mass of $4.8\,\mathrm{kg}$[cite: 16].
+with $K_p = \mathrm{diag}(4.2, 4.2, 7)$ and $K_v = \mathrm{diag}(4, 4, 4)$, computing thrust from vertical acceleration assuming a constant mass of $4.8\,\mathrm{kg}$.
 
 The attitude loop uses quaternions to compute orientation error and control torques:
 
 $$\boldsymbol{\tau} = K_R\mathbf{e}_q - K_\omega\boldsymbol{\omega}$$
 
-with $K_R = \operatorname{diag}(6.481, 8.84, 6.134)$ and $K_\omega = \operatorname{diag}(1.03696, 1.4144, 0.98144)$.
+with $K_R = \mathrm{diag}(6.481, 8.84, 6.134)$ and $K_\omega = \mathrm{diag}(1.03696, 1.4144, 0.98144)$.
 
 ### 2. Adaptive Passivity-Based Controller
 Incorporates online mass estimation ($\hat{m}$) into the translational force law alongside quaternion attitude control.
@@ -75,8 +75,6 @@ Output: Thrust T, control torque τ, updated mass estimate m_hat_{k+1}
 12: τ ← ω × J ω + J ω_d_dot + K_R e_q - D_ω e_ω
 13: m_hat_{k+1} ← m_hat_k - Δt γ_m (e_v + c e_p)^T a_ref                                 [Forward Euler update]
 ```
-
-
 ### 3. Geometric Adaptive Controller
 Formulated directly on $SO(3)$ rotation matrices to avoid quaternion sign ambiguities.
 
@@ -97,8 +95,8 @@ Mass adaptation law driven by velocity error and gravity-compensated reference a
 $$\dot{\hat{m}} = -0.05\left[e_{v_x}a_{d_x} + e_{v_y}a_{d_y} + e_{v_z}(a_{d_z} + g)\right]$$
 
 Gains:
-* Translational: $K_p = \operatorname{diag}(25.92, 25.92, 77.44)$, $D_v = \operatorname{diag}(19.44, 19.44, 30.096)$
-* Rotational: $K_R = \operatorname{diag}(3.35, 4.38, 1.60)$, $D_\omega = \operatorname{diag}(2.58, 3.38, 1.72)$
+* Translational: $K_p = \mathrm{diag}(25.92, 25.92, 77.44)$, $D_v = \mathrm{diag}(19.44, 19.44, 30.096)$
+* Rotational: $K_R = \mathrm{diag}(3.35, 4.38, 1.60)$, $D_\omega = \mathrm{diag}(2.58, 3.38, 1.72)$
 
 ---
 

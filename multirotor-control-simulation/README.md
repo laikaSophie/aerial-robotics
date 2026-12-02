@@ -50,9 +50,9 @@ Rotational control torques account for rigid-body gyroscopic terms, angular acce
 
 $$\boldsymbol{\tau} = \boldsymbol{\omega}\times(J\boldsymbol{\omega}) + J\dot{\boldsymbol{\omega}}_d + K_R\mathbf{e}_q - D_\omega(\boldsymbol{\omega} - \boldsymbol{\omega}_d)$$
 
-Final gains:
-- **Translational:** $K_p = \operatorname{diag}(20, 20, 28.8)$, $D_v = \operatorname{diag}(16.2, 16.2, 20.9)$
-- **Rotational:** $K_R = \operatorname{diag}(3.18, 4.33, 1.53)$, $D_\omega = \operatorname{diag}(0.82, 1.11, 0.55)$
+Gains:
+* Translational: $K_p = \mathrm{diag}(25.92, 25.92, 77.44)$, $D_v = \mathrm{diag}(19.44, 19.44, 30.096)$
+* Rotational: $K_R = \mathrm{diag}(3.35, 4.38, 1.60)$, $D_\omega = \mathrm{diag}(2.58, 3.38, 1.72)$
 
 #### Pseudocode — Adaptive Passivity-Based Controller
 

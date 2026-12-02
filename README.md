@@ -32,8 +32,8 @@ Evaluated three control strategies in Gazebo for trajectory tracking under **no-
 - **Adaptive Passivity-Based Controller:** Incorporates online mass estimation ($\hat{m}$) and quaternion attitude regulation; achieved the lowest 3D RMSE in both nominal (**0.239 m**) and windy (**0.645 m**) runs.
 - **Geometric Adaptive Controller:** Formulated on $SO(3)$ rotation matrices with mass adaptation; showed the smallest relative 3D RMSE percentage increase under wind (**+130.2%** vs. its no-wind baseline).
 
-- `![3D Trajectories Simulation](docs/assets/Trayectoria_gazebo.png)`
-- `![Tracking Errors Over Time](docs/assets/errores_control.png)`
+- ![3D Trajectories Simulation](docs/assets/Trayectoria_gazebo.png)
+- ![Tracking Errors Over Time](docs/assets/errores_control.png)
 
 #### Summary Metrics — No Wind
 
